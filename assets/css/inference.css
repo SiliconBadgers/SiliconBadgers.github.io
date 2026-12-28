@@ -95,14 +95,13 @@
 }
 .inference-taskbar{
   display:flex;align-items:center;gap:2px;padding-inline:3px;
-  flex:0 0 11px;pointer-events:auto;
+  flex:0 0 11px;pointer-events:auto;color:#ffb1a5;
   border:1px solid #88332c;border-radius:0 0 3px 3px;background:#200d0d;
 }
 .inference-taskbar-icon{width:13px;height:9px;flex:none;fill:currentColor;}
-.inference-taskbar-openai{filter:brightness(0) invert(1);}
 .inference-taskbar button{
   position:relative;display:grid;place-items:center;flex:0 0 13px;height:9px;
-  border:0;background:transparent;color:#ffb1a5;
+  border:0;background:transparent;color:inherit;
   cursor:pointer;-webkit-tap-highlight-color:transparent;
 }
 .inference-taskbar button::before{content:"";position:absolute;inset:-10px -1px;}
