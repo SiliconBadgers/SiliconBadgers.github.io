@@ -335,20 +335,6 @@ document.querySelectorAll('.faq-item').forEach(item=>{
 
 
 /* --------------------------------------------------------------------------
-   Scroll progress bar
-   -------------------------------------------------------------------------- */
-const progressBar = document.getElementById('scrollProgress');
-function updateProgress(){
-  const scrollTop = window.scrollY;
-  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-  const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-  progressBar.style.width = pct + '%';
-}
-window.addEventListener('scroll', updateProgress, {passive:true});
-updateProgress();
-
-
-/* --------------------------------------------------------------------------
    Scroll reveal
    -------------------------------------------------------------------------- */
 const revealEls = Array.from(document.querySelectorAll('.reveal, .reveal-stagger'));

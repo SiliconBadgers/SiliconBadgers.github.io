@@ -518,14 +518,6 @@ footer .fine{font-size:0.8rem; color:var(--ink); font-family:var(--mono);}
    8. Scroll reveal & animations
    ========================================================================== */
 
-/* Scroll progress bar */
-.scroll-progress{
-  position:fixed; top:0; left:0; height:3px; width:0%;
-  background:linear-gradient(90deg, var(--uw-red-dark), var(--uw-red-bright));
-  box-shadow:0 0 12px 1px rgb(var(--uw-red-rgb) / 0.9);
-  z-index:1000; transition:width 0.08s linear;
-}
-
 /* Scroll reveal.
    Content is visible by default, so it still renders with no JS and no
    IntersectionObserver. The hidden pre-animation state only turns on once

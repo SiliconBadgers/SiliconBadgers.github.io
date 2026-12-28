@@ -68,10 +68,11 @@
   display:flex;flex-direction:column;justify-content:flex-end;
   transform-origin:0 0;pointer-events:none;
   font:14px/1.2 var(--mono);color:#ffe0da;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;
 }
 .inference-desktop[hidden],.inference-report[hidden]{display:none;}
 .inference-report{
-  display:flex;flex:1;flex-direction:column;
+  display:flex;flex:1;flex-direction:column;min-height:0;overflow:hidden;
   border:1px solid #b53a32;border-radius:4px 4px 0 0;
   background:#170a0a;
 }
