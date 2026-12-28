@@ -2,6 +2,7 @@
   const section = document.querySelector('.inference');
   const desktop = section.querySelector('.inference-desktop');
   const report = section.querySelector('.inference-report');
+  const frown = section.querySelector('#inference-bucky-frown image');
   const tabs = desktop.querySelectorAll('[data-laptop-view]');
   const taskbarClock = desktop.querySelector('.inference-clock');
   const timeFormat = new Intl.DateTimeFormat('en-US', {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'});
@@ -19,11 +20,19 @@
     desktop.hidden = false;
   }
 
+  let frownLoaded = false;
+  frown.addEventListener('load', () => {
+    frownLoaded = true;
+    section.classList.toggle('is-timing-failed', !report.hidden);
+  });
+  frown.addEventListener('error', () => frown.removeAttribute('href'));
+
   for (const tab of tabs) {
     tab.addEventListener('click', () => {
       const timingOpen = tab.dataset.laptopView === 'timing';
       report.hidden = !timingOpen;
-      section.classList.toggle('is-timing-failed', timingOpen);
+      section.classList.toggle('is-timing-failed', timingOpen && frownLoaded);
+      if (timingOpen && !frown.hasAttribute('href')) frown.setAttribute('href', frown.dataset.src);
       for (const other of tabs) other.setAttribute('aria-pressed', String(other === tab));
     });
   }
