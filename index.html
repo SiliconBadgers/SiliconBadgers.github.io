@@ -25,8 +25,8 @@
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="stylesheet" href="assets/css/styles.css?v=60">
 <link rel="stylesheet" href="assets/css/sponsors.css?v=14">
-<link rel="stylesheet" href="assets/css/inference.css?v=48">
-<script defer src="assets/js/inference.js?v=15"></script>
+<link rel="stylesheet" href="assets/css/inference.css?v=49">
+<script defer src="assets/js/inference.js?v=16"></script>
 <script defer src="assets/js/main.js?v=31"></script>
 <script type="application/ld+json">
 {
@@ -77,7 +77,7 @@
 <main id="main-content" class="home-main">
 <h1 class="visually-hidden">SiliconBadgers</h1>
 <div class="home-board">
-<section id="technology-stack" class="inference" aria-label="SiliconBadgers chip introduction">
+<section id="technology-stack" class="inference" aria-label="SiliconBadgers chip introduction" data-frown-src="assets/img/bucky-quiet-frown.webp">
   <svg class="inference-art" role="img" aria-label="A laptop connected to the SiliconBadgers chip logo" aria-describedby="inference-description">
     <desc id="inference-description">A laptop asks “What are you?” The tilted chip exposes part of its compute array as it returns “UW–Madison’s first chip design club.” in five pulses. The array slides under the logo and the chip settles flat. The reply and circuit traces stay visible.</desc>
     <defs>
@@ -86,9 +86,6 @@
         <rect x="-120" y="-120" width="240" height="240" fill="white"/>
         <path fill="black" transform="translate(-120 -120) scale(.375)" d="M183 263H458L457 330 474 364 474 379 461 408 446 423 428 436 405 447 381 456 373 474 356 487 337 493 312 491 295 483 281 473 267 454 245 446 219 435 198 421 183 404 171 375 172 363 190 329Z"/>
       </mask>
-      <svg id="inference-bucky-frown" x="-54.375" y="-19.875" width="111" height="84" viewBox="49 169 1155 933" preserveAspectRatio="none">
-        <image data-src="assets/img/bucky-quiet-frown.webp" width="1254" height="1254"/>
-      </svg>
       <path id="inference-layer-outline" d="M-68-81.5H70l11.5 11.5V73.5L70 85H-68l-11-11V-70.5Z"/>
       <pattern id="inference-cell-pattern" x="-61" y="-60" width="12" height="12" patternUnits="userSpaceOnUse">
         <rect x="1.3" y="1.3" width="9.4" height="9.4" rx=".8" fill="white" stroke="none"/>
@@ -182,7 +179,9 @@
         <g class="inference-chip-angle">
           <use class="inference-lid-cover" href="#inference-layer-outline"/>
           <use class="inference-logo" href="#inference-logo-art"/>
-          <use class="inference-frown" href="#inference-bucky-frown"/>
+          <svg class="inference-frown" x="-54.375" y="-19.875" width="111" height="84" viewBox="49 169 1155 933" preserveAspectRatio="none">
+            <image width="1254" height="1254"/>
+          </svg>
         </g>
       </g>
     </svg>
@@ -224,7 +223,9 @@
         <g class="inference-chip-angle">
           <use class="inference-lid-cover" href="#inference-layer-outline"/>
           <use class="inference-logo" href="#inference-logo-art"/>
-          <use class="inference-frown" href="#inference-bucky-frown"/>
+          <svg class="inference-frown" x="-54.375" y="-19.875" width="111" height="84" viewBox="49 169 1155 933" preserveAspectRatio="none">
+            <image width="1254" height="1254"/>
+          </svg>
         </g>
       </g>
     </svg>

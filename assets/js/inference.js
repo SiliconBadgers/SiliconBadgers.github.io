@@ -2,13 +2,14 @@
   const section = document.querySelector('.inference');
   const desktop = section.querySelector('.inference-desktop');
   const report = section.querySelector('.inference-report');
-  const frown = section.querySelector('#inference-bucky-frown image');
   const tabs = desktop.querySelectorAll('[data-laptop-view]');
   const taskbarClock = desktop.querySelector('.inference-clock');
   const timeFormat = new Intl.DateTimeFormat('en-US', {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'});
   const narrow = matchMedia('(max-width: 750px)');
   const wideScreen = section.querySelector('.inference-wide .inference-terminal');
   const narrowScreen = section.querySelector('.inference-narrow .inference-terminal');
+  const wideFrown = section.querySelector('.inference-wide .inference-frown image');
+  const narrowFrown = section.querySelector('.inference-narrow .inference-frown image');
 
   function positionDesktop() {
     const screen = narrow.matches ? narrowScreen : wideScreen;
@@ -20,24 +21,34 @@
     desktop.hidden = false;
   }
 
-  let frownLoaded = false;
-  frown.addEventListener('load', () => {
-    frownLoaded = true;
-    section.classList.toggle('is-timing-failed', !report.hidden);
-  });
-  frown.addEventListener('error', () => frown.removeAttribute('href'));
+  // Each layout waits for the image it actually draws before masking the regular face.
+  for (const image of [wideFrown, narrowFrown]) {
+    const chip = image.closest('.inference-chip-angle');
+    image.addEventListener('load', () => chip.classList.add('has-frown'));
+    image.addEventListener('error', () => {
+      chip.classList.remove('has-frown');
+      image.removeAttribute('href');
+    });
+  }
+
+  function loadFrown() {
+    if (report.hidden) return;
+    const image = narrow.matches ? narrowFrown : wideFrown;
+    if (!image.hasAttribute('href')) image.setAttribute('href', section.dataset.frownSrc);
+  }
 
   for (const tab of tabs) {
     tab.addEventListener('click', () => {
       const timingOpen = tab.dataset.laptopView === 'timing';
       report.hidden = !timingOpen;
-      section.classList.toggle('is-timing-failed', timingOpen && frownLoaded);
-      if (timingOpen && !frown.hasAttribute('href')) frown.setAttribute('href', frown.dataset.src);
+      section.classList.toggle('is-timing-failed', timingOpen);
+      loadFrown();
       for (const other of tabs) other.setAttribute('aria-pressed', String(other === tab));
     });
   }
   new ResizeObserver(positionDesktop).observe(section.querySelector('.inference-art'));
   narrow.addEventListener('change', positionDesktop);
+  narrow.addEventListener('change', loadFrown);
   positionDesktop();
   function updateTaskbarClock() {
     const now = new Date();

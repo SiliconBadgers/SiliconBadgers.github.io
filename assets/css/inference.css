@@ -36,9 +36,9 @@
 .inference-chip-plane{fill:var(--surface);}
 .inference-chip-core{fill:var(--bg);}
 .inference-lid-cover{fill:var(--bg);stroke:none;}
-.inference-frown{display:none;}
-.inference.is-timing-failed .inference-logo{mask:url(#inference-logo-frame);}
-.inference.is-timing-failed .inference-frown{display:inline;}
+.inference-frown{opacity:0;}
+.inference.is-timing-failed .has-frown .inference-logo{mask:url(#inference-logo-frame);}
+.inference.is-timing-failed .has-frown .inference-frown{opacity:1;}
 .inference-mac-flash{fill:var(--inference-pulse);stroke:none;}
 .inference-mac-array{fill:currentColor;stroke:none;opacity:.56;}
 .inference-chip-angle,.inference-plate-slide{
