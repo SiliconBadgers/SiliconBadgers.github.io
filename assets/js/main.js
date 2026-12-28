@@ -117,7 +117,7 @@
       position.x += (cursor.x - position.x) * approach;
       position.y += (cursor.y - position.y) * approach;
     }
-    if (elapsed > 450) painter.clear();
+    if (elapsed > 400) painter.clear();
     lastPaintTime = now;
     painter.draw(position.x, position.y, Math.min(elapsed, 65));
     if (light.hidden) light.hidden = false;

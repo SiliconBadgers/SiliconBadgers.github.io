@@ -134,7 +134,7 @@
   .inference.is-opening .inference-plate-slide{animation:inference-slide-layer var(--inference-duration) ease-out both;}
   .inference.is-opening .inference-send{animation:inference-send var(--inference-duration) linear both;}
   .inference.is-opening .inference-return{animation:inference-return var(--inference-duration) linear both;}
-  .inference.is-opening .inference-terminal-prompt{animation:inference-type-prompt var(--inference-duration) steps(14,end) both;}
+  .inference.is-opening .inference-terminal-prompt{animation:inference-type-prompt var(--inference-duration) steps(15,end) both;}
   .inference.is-opening .inference-token{
     animation:inference-token-in 0s step-end calc(var(--inference-duration) * var(--token-at)) both;
   }

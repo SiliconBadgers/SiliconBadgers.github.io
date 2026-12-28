@@ -1,3 +1,4 @@
+@font-face{font-family:'Rajdhani';src:url('../fonts/rajdhani.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap;}
 @font-face{font-family:'Space Grotesk';src:url('../fonts/space-grotesk.woff2') format('woff2');font-weight:300 700;font-style:normal;font-display:swap;}
 @font-face{font-family:'DM Sans';src:url('../fonts/dm-sans.woff2') format('woff2');font-weight:100 1000;font-style:normal;font-display:swap;}
 @font-face{font-family:'IBM Plex Mono';src:url('../fonts/ibm-plex-mono.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap;}
@@ -50,11 +51,11 @@
   --red-850:var(--surface);
 
   --mono:'IBM Plex Mono',monospace;
-  --heading:'Space Grotesk',sans-serif;
+  --heading:'Rajdhani',sans-serif;
   --sans:'DM Sans',sans-serif;
   --page-heading-size:clamp(2.75rem,6vw,5rem);
-  --page-heading-weight:700;
-  --page-heading-spacing:-.055em;
+  --page-heading-weight:500;
+  --page-heading-spacing:-.02em;
 }
 
 
@@ -101,7 +102,7 @@ a{color:inherit;}
   /* Keep the active traces above the wallpaper's dimming layers. */
   position:fixed;top:0;left:0;z-index:-1;pointer-events:none;opacity:0;
   filter:drop-shadow(0 0 1.25px var(--uw-red)) drop-shadow(0 0 3px rgb(var(--uw-red-rgb) / .62));
-  transition:opacity .45s ease-out;
+  transition:opacity .4s ease-out;
 }
 .circuit-trace-glow.is-active{
   opacity:1;transition-duration:.11s;
@@ -121,7 +122,7 @@ nav{
 }
 .brand{
   display:flex; align-items:center; gap:12px;
-  color:var(--white); font-family:var(--heading); font-weight:700;
+  color:var(--white); font-family:'Space Grotesk',sans-serif; font-weight:700;
   letter-spacing:0.5px; font-size:1.05rem;
   text-decoration:none;
 }
@@ -716,7 +717,7 @@ main:has(> #about)::before{max-width:1068px;}
 button,input,textarea,select{font-family:var(--sans);}
 
 /* Three font roles: titles, reading/UI text, and secondary labels. */
-h1,h2,h3,h4,h5,h6,.notice-date strong{font-family:var(--heading);}
+h1,h2,h3,h4,h5,h6,.notice-date strong{font-family:var(--heading);font-weight:var(--page-heading-weight);font-synthesis:none;}
 small,.fine,.field-hint,.join-footnote,.signup-note,.sponsors-subtitle,.lead-email,.contact-send-row p{font-family:var(--mono);}
 
 /* Small status text prioritizes contrast; the message carries its meaning. */
