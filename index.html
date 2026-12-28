@@ -1,10 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Must stay inline and run before first paint: it arms the pre-animation
-     hidden state for .reveal elements. Content is visible without it, so the
-     fade-in stays progressive enhancement. Do not move to main.js. -->
-<script>document.documentElement.classList.add("js-reveal");</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SiliconBadgers — Chip Design Club @ UW-Madison</title>
@@ -27,11 +23,11 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/img/favicon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/img/favicon-512.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/css/styles.css?v=35">
-<link rel="stylesheet" href="assets/css/sponsors.css?v=8">
-<script defer src="assets/js/main.js?v=17"></script>
-<script defer src="assets/js/effects.js?v=18"></script>
-<script defer src="assets/js/interactions.js?v=3"></script>
+<link rel="stylesheet" href="assets/css/styles.css?v=53">
+<link rel="stylesheet" href="assets/css/sponsors.css?v=14">
+<link rel="stylesheet" href="assets/css/inference.css?v=43">
+<script defer src="assets/js/inference.js?v=13"></script>
+<script defer src="assets/js/main.js?v=29"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -47,21 +43,17 @@
   ]
 }
 </script>
-
-<link rel="stylesheet" href="assets/css/chip-demos.css?v=9">
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
 <div class="scroll-progress" id="scrollProgress"></div>
 
 <div class="circuit-bg"></div>
-<div class="circuit-glow"></div>
-<canvas class="circuit-signals" aria-hidden="true"></canvas>
 
 <header>
   <nav>
     <a class="brand" href="index.html" aria-current="page">
-      <img src="assets/img/logo.png" width="60" height="60" alt="SiliconBadgers logo">
+      <img src="assets/img/logo.webp" width="60" height="60" alt="SiliconBadgers logo">
       SiliconBadgers
     </a>
     <input type="checkbox" id="navCheck" class="nav-check" aria-label="Open navigation menu" aria-controls="navLinks">
@@ -71,7 +63,6 @@
     <ul class="navlinks" id="navLinks">
       <li><a href="index.html" aria-current="page">Home</a></li>
       <li><a href="about.html">About</a></li>
-      <li><a href="skills.html">Skills</a></li>
       <li><a href="sponsors.html">Sponsors</a></li>
       <li><a href="leadership.html">Team</a></li>
       <li><a href="contact.html">Contact</a></li>
@@ -84,111 +75,222 @@
     </ul>
   </nav>
 </header>
-<main id="main-content">
-<section class="hero section-full">
-  <div class="hero-inner">
-    <div class="logo-wrap logo-power-on">
-      <div class="logo-circuit-dense"></div>
-      <img class="logo" src="assets/img/logo.png" width="320" height="320" alt="SiliconBadgers logo">
-      <svg class="logo-power-pins" viewBox="0 0 640 640" aria-hidden="true">
-        <path d="M148.0 73V101" style="--pin-delay:0ms"/>
-        <path d="M177.2 73V101" style="--pin-delay:8ms"/>
-        <path d="M206.4 73V101" style="--pin-delay:16ms"/>
-        <path d="M235.6 73V101" style="--pin-delay:24ms"/>
-        <path d="M264.8 73V101" style="--pin-delay:32ms"/>
-        <path d="M294.0 73V101" style="--pin-delay:40ms"/>
-        <path d="M323.2 73V101" style="--pin-delay:48ms"/>
-        <path d="M352.4 73V101" style="--pin-delay:56ms"/>
-        <path d="M381.6 73V101" style="--pin-delay:64ms"/>
-        <path d="M410.8 73V101" style="--pin-delay:72ms"/>
-        <path d="M440.0 73V101" style="--pin-delay:80ms"/>
-        <path d="M469.2 73V101" style="--pin-delay:88ms"/>
-        <path d="M498.4 73V101" style="--pin-delay:96ms"/>
-        <path d="M540 148.0H570" style="--pin-delay:104ms"/>
-        <path d="M540 177.2H570" style="--pin-delay:112ms"/>
-        <path d="M540 206.4H570" style="--pin-delay:120ms"/>
-        <path d="M540 235.6H570" style="--pin-delay:128ms"/>
-        <path d="M540 264.8H570" style="--pin-delay:136ms"/>
-        <path d="M540 294.0H570" style="--pin-delay:144ms"/>
-        <path d="M540 323.2H570" style="--pin-delay:152ms"/>
-        <path d="M540 352.4H570" style="--pin-delay:160ms"/>
-        <path d="M540 381.6H570" style="--pin-delay:168ms"/>
-        <path d="M540 410.8H570" style="--pin-delay:176ms"/>
-        <path d="M540 440.0H570" style="--pin-delay:184ms"/>
-        <path d="M540 469.2H570" style="--pin-delay:192ms"/>
-        <path d="M540 498.4H570" style="--pin-delay:200ms"/>
-        <path d="M499.0 550V578" style="--pin-delay:208ms"/>
-        <path d="M469.8 550V578" style="--pin-delay:216ms"/>
-        <path d="M440.6 550V578" style="--pin-delay:224ms"/>
-        <path d="M411.4 550V578" style="--pin-delay:232ms"/>
-        <path d="M382.2 550V578" style="--pin-delay:240ms"/>
-        <path d="M353.0 550V578" style="--pin-delay:248ms"/>
-        <path d="M323.8 550V578" style="--pin-delay:256ms"/>
-        <path d="M294.6 550V578" style="--pin-delay:264ms"/>
-        <path d="M265.4 550V578" style="--pin-delay:272ms"/>
-        <path d="M236.2 550V578" style="--pin-delay:280ms"/>
-        <path d="M207.0 550V578" style="--pin-delay:288ms"/>
-        <path d="M177.8 550V578" style="--pin-delay:296ms"/>
-        <path d="M148.6 550V578" style="--pin-delay:304ms"/>
-        <path d="M75 499.0H106" style="--pin-delay:312ms"/>
-        <path d="M75 469.8H106" style="--pin-delay:320ms"/>
-        <path d="M75 440.6H106" style="--pin-delay:328ms"/>
-        <path d="M75 411.4H106" style="--pin-delay:336ms"/>
-        <path d="M75 382.2H106" style="--pin-delay:344ms"/>
-        <path d="M75 353.0H106" style="--pin-delay:352ms"/>
-        <path d="M75 323.8H106" style="--pin-delay:360ms"/>
-        <path d="M75 294.6H106" style="--pin-delay:368ms"/>
-        <path d="M75 265.4H106" style="--pin-delay:376ms"/>
-        <path d="M75 236.2H106" style="--pin-delay:384ms"/>
-        <path d="M75 207.0H106" style="--pin-delay:392ms"/>
-        <path d="M75 177.8H106" style="--pin-delay:400ms"/>
-        <path d="M75 148.6H106" style="--pin-delay:408ms"/>
+<main id="main-content" class="home-main">
+<h1 class="visually-hidden">SiliconBadgers</h1>
+<div class="home-board">
+<section id="technology-stack" class="inference" aria-label="SiliconBadgers chip introduction">
+  <svg class="inference-art" role="img" aria-label="A laptop connected to the SiliconBadgers chip logo" aria-describedby="inference-description">
+    <desc id="inference-description">A laptop asks “Who are you?” The tilted chip exposes part of its compute array as it returns “UW–Madison’s first chip design club.” in five pulses. The array slides under the logo and the chip settles flat. The reply and circuit traces stay visible.</desc>
+    <defs>
+      <image id="inference-logo-art" href="assets/img/logo.webp" x="-120" y="-120" width="240" height="240"/>
+      <mask id="inference-logo-frame" x="-120" y="-120" width="240" height="240" maskUnits="userSpaceOnUse">
+        <rect x="-120" y="-120" width="240" height="240" fill="white"/>
+        <path fill="black" transform="translate(-120 -120) scale(.375)" d="M183 263H458L457 330 474 364 474 379 461 408 446 423 428 436 405 447 381 456 373 474 356 487 337 493 312 491 295 483 281 473 267 454 245 446 219 435 198 421 183 404 171 375 172 363 190 329Z"/>
+      </mask>
+      <svg id="inference-bucky-frown" x="-54.375" y="-19.875" width="111" height="84" viewBox="49 169 1155 933" preserveAspectRatio="none">
+        <image href="assets/img/bucky-quiet-frown.webp" width="1254" height="1254"/>
       </svg>
-    </div>
-    <h1>UW-Madison's <span class="hero-first">First</span> Chip Design Club</h1>
-    <div class="hero-btns">
-      <a class="btn btn-primary" href="join.html">Join the club</a>
-    </div>
-    <svg class="sponsors-logo-filters" width="0" height="0" aria-hidden="true" focusable="false">
+      <path id="inference-layer-outline" d="M-68-81.5H70l11.5 11.5V73.5L70 85H-68l-11-11V-70.5Z"/>
+      <pattern id="inference-cell-pattern" x="-61" y="-60" width="12" height="12" patternUnits="userSpaceOnUse">
+        <rect x="1.3" y="1.3" width="9.4" height="9.4" rx=".8" fill="white" stroke="none"/>
+      </pattern>
+      <mask id="inference-mac-mask" x="-61" y="-60" width="144" height="120" maskUnits="userSpaceOnUse">
+        <rect x="-61" y="-60" width="144" height="120" fill="url(#inference-cell-pattern)"/>
+      </mask>
+      <g id="inference-die">
+        <use class="inference-chip-plane" href="#inference-layer-outline"/>
+        <g transform="scale(.88)">
+          <rect class="inference-chip-core" x="-65" y="-64" width="152" height="128" rx="3"/>
+          <rect class="inference-mac-array" x="-61" y="-60" width="144" height="120" mask="url(#inference-mac-mask)"/>
+        </g>
+      </g>
+      <pattern id="inference-keys" x="12" y="12" width="14" height="12.5" patternUnits="userSpaceOnUse">
+        <rect class="inference-key" x="1" y="1" width="10.5" height="8.5" rx="1"/>
+      </pattern>
+      <g id="inference-laptop" class="inference-drawing">
+        <g transform="matrix(1 .08 -.045 1 0 0) translate(-4.2 0) scale(1.04 1)">
+          <path class="inference-edge" d="M0-128 6-134l2-4.5h198l6 6V-4.5l-6 6-2 4.5H6L0 0Z"/>
+          <path class="inference-face" d="M6-134H204l6 6V0l-6 6H6L0 0V-128Z"/>
+          <path class="inference-screen" d="M12-124H197l5 5V-7l-5 5H12L8-7V-120Z"/>
+          <path class="inference-etch" d="M8-108H202M178-116h14"/>
+          <g class="inference-pad">
+            <circle cx="17" cy="-116" r="1.7"/>
+            <circle cx="25" cy="-116" r="1.7" opacity=".62"/>
+            <circle cx="33" cy="-116" r="1.7" opacity=".34"/>
+            <circle cx="105" cy="-130" r="1.2"/>
+          </g>
+        </g>
+        <path class="inference-edge" d="M216 24.6 180.58 100.06v6L216 30.6Z"/>
+        <path class="inference-edge" d="M-39.42 82.46l220 17.6v6l-220-17.6Z"/>
+        <path class="inference-etch" d="M54.58 92.98l32 2.56"/>
+        <g transform="matrix(1 .08 -.23 .49 -4 7)">
+          <rect class="inference-face" width="220" height="154"/>
+          <path class="inference-etch" d="M18 5H202"/>
+          <rect x="12" y="12" width="196" height="62.5" fill="url(#inference-keys)" stroke="none"/>
+          <rect x="12" y="74.5" width="56" height="12.5" fill="url(#inference-keys)" stroke="none"/>
+          <rect class="inference-key" x="69" y="75.5" width="80.5" height="8.5" rx="1" stroke="none"/>
+          <rect x="152" y="74.5" width="56" height="12.5" fill="url(#inference-keys)" stroke="none"/>
+          <rect class="inference-etch" x="64" y="92" width="92" height="54" rx="2"/>
+          <g transform="translate(14 94) scale(.88)" stroke="none">
+            <rect width="29" height="30" rx="1.5" fill="#8e1018"/>
+            <path d="M22 0h5.5a1.5 1.5 0 0 1 1.5 1.5V22h-7Z" fill="#ab1921"/>
+            <path d="M0 22h22v8H1.5A1.5 1.5 0 0 1 0 28.5Z" fill="#bd2229"/>
+            <g fill="#fff0ed" font-family="sans-serif">
+              <text x="2.8" y="7.5" font-size="7" font-weight="700" textLength="24.1" lengthAdjust="spacingAndGlyphs">SiliconBadgers</text>
+              <text x="2.8" y="21.5" font-size="12.2" font-weight="600" textLength="21.3" lengthAdjust="spacingAndGlyphs">BPU</text>
+            </g>
+          </g>
+        </g>
+        <path class="inference-connector" d="M215.08 26.56l14 1.12v5l-3.91 8.33-14-1.12v-5Z"/>
+        <path class="inference-etch" d="M211.17 34.89l14 1.12 3.91-8.33m-3.91 8.33v5M215 29.1l7 .56"/>
+      </g>
+    </defs>
+    <svg class="inference-wide" width="100%" height="100%" viewBox="80 48 800 290" aria-hidden="true">
       <defs>
-        <filter id="sponsors-tesla-cutout" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-          <!-- Render the red mark in white; white source pixels become transparent. -->
-          <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 -1 0 0 1" result="white-mark"/>
-          <feComposite in="white-mark" in2="SourceAlpha" operator="in"/>
-        </filter>
+        <g id="inference-wide-send">
+          <path data-chip-pin="-90 -10.31" pathLength="100" d="M420.65 247.9H439.1l66.9-66.9v-8l8-8h20L553.6 165.04"/>
+          <path data-chip-pin="-90 .56" pathLength="100" d="M419.4 250.5H442.5L508 185v-2l6-6h20L553.6 177.65"/>
+        </g>
+        <g id="inference-wide-return">
+          <path data-chip-pin="-90 11.81" pathLength="100" d="M553.6 190.7L534 191H518l-62.1 62.1H418"/>
+          <path data-chip-pin="-90 22.5" pathLength="100" d="M553.6 203.1L534 203H511l-52.7 52.7H416.8"/>
+        </g>
       </defs>
+      <g class="inference-wires">
+        <use href="#inference-wide-send"/>
+        <use href="#inference-wide-return"/>
+      </g>
+      <use class="inference-packet inference-send" href="#inference-wide-send"/>
+      <use class="inference-packet inference-return" href="#inference-wide-return"/>
+      <use href="#inference-laptop" transform="translate(192 217)"/>
+      <g class="inference-terminal" transform="translate(192 217) matrix(1 .08 -.045 1 0 0) translate(-4.2 0) scale(1.04 1)">
+        <text class="inference-terminal-prompt" x="16" y="-83">&gt; Who are you?</text>
+        <text class="inference-token inference-token-1" x="16" y="-61">UW–Madison’s</text>
+        <text x="16" y="-41"><tspan class="inference-token inference-token-2">first</tspan> <tspan class="inference-token inference-token-3">chip</tspan></text>
+        <text x="16" y="-21"><tspan class="inference-token inference-token-4">design</tspan> <tspan class="inference-token inference-token-5">club.</tspan></text>
+      </g>
+      <g transform="translate(658 177) scale(1.16)">
+        <g class="inference-chip-stack inference-drawing">
+          <g class="inference-plate-slide">
+            <g class="inference-chip-angle">
+              <use href="#inference-die"/>
+              <g transform="scale(.88)" mask="url(#inference-mac-mask)">
+                <path class="inference-mac-flash"/>
+              </g>
+            </g>
+          </g>
+        </g>
+        <g class="inference-chip-angle">
+          <use class="inference-lid-cover" href="#inference-layer-outline"/>
+          <use class="inference-logo" href="#inference-logo-art"/>
+          <use class="inference-frown" href="#inference-bucky-frown"/>
+        </g>
+      </g>
     </svg>
-    <a class="sponsors-mini" href="sponsors.html" aria-label="View our sponsors: OpenAI, Amazon Annapurna Labs, Tesla, and Synopsys">
-      <span class="sponsors-mini-label">Sponsored by</span>
-      <span class="sponsors-mini-logos">
-        <span class="sponsors-mini-mark"><img src="assets/img/openai-logo.svg" width="809" height="763" alt="OpenAI"></span>
-        <span class="sponsors-mini-mark sponsors-mini-amazon"><img src="assets/img/amazon-annapurna-labs.png" width="1250" height="1250" alt="Amazon Annapurna Labs"></span>
-        <span class="sponsors-mini-mark sponsors-mini-tesla"><img src="assets/img/tesla-logo.png" width="547" height="365" alt="Tesla"></span>
-        <span class="sponsors-mini-mark sponsors-mini-synopsys"><img src="assets/img/synopsys-logo.svg" width="276.32" height="60.13" alt="Synopsys"></span>
-      </span>
-      <svg class="sponsors-mini-circuit" viewBox="0 0 480 24" aria-hidden="true">
-        <path class="sponsors-trace-base" d="M0 4H40L54 18H426L440 4H480M60 0V18M180 0V18M300 0V18M420 0V18"/>
-        <path class="sponsors-trace-live" pathLength="100" d="M0 4H40L54 18H426L440 4H480"/>
+    <svg class="inference-narrow" width="100%" height="100%" viewBox="26 32 308 368" aria-hidden="true">
+      <defs>
+        <g id="inference-narrow-send">
+          <path data-chip-pin="92 11.81" pathLength="100" d="M249.8 153.2H291l29 29V278l-33 33H279L257.28 310.92"/>
+          <path data-chip-pin="92 .56" pathLength="100" d="M249 154.8H288l29 29V271l-30 30H279L257.28 301.47"/>
+        </g>
+        <g id="inference-narrow-return">
+          <path data-chip-pin="92 -21.19" pathLength="100" d="M257.28 283.2L279 283H282l27-27V185l-27-27H247.3"/>
+          <path data-chip-pin="92 -10.31" pathLength="100" d="M257.28 292.34L279 292H285l28-28V183.4l-27-27H248.2"/>
+        </g>
+      </defs>
+      <g class="inference-wires">
+        <use href="#inference-narrow-send"/>
+        <use href="#inference-narrow-return"/>
+      </g>
+      <use class="inference-packet inference-send" href="#inference-narrow-send"/>
+      <use class="inference-packet inference-return" href="#inference-narrow-return"/>
+      <use href="#inference-laptop" transform="translate(108 134) scale(.62)"/>
+      <g class="inference-terminal" transform="translate(108 134) scale(.62) matrix(1 .08 -.045 1 0 0) translate(-4.2 0) scale(1.04 1)">
+        <text class="inference-terminal-prompt" x="16" y="-83">&gt; Who are you?</text>
+        <text class="inference-token inference-token-1" x="16" y="-61">UW–Madison’s</text>
+        <text x="16" y="-41"><tspan class="inference-token inference-token-2">first</tspan> <tspan class="inference-token inference-token-3">chip</tspan></text>
+        <text x="16" y="-21"><tspan class="inference-token inference-token-4">design</tspan> <tspan class="inference-token inference-token-5">club.</tspan></text>
+      </g>
+      <g transform="translate(180 301) scale(.84)">
+        <g class="inference-chip-stack inference-drawing">
+          <g class="inference-plate-slide">
+            <g class="inference-chip-angle">
+              <use href="#inference-die"/>
+              <g transform="scale(.88)" mask="url(#inference-mac-mask)">
+                <path class="inference-mac-flash"/>
+              </g>
+            </g>
+          </g>
+        </g>
+        <g class="inference-chip-angle">
+          <use class="inference-lid-cover" href="#inference-layer-outline"/>
+          <use class="inference-logo" href="#inference-logo-art"/>
+          <use class="inference-frown" href="#inference-bucky-frown"/>
+        </g>
+      </g>
+    </svg>
+  </svg>
+  <div class="inference-desktop" hidden>
+    <div class="inference-report" id="inference-timing-report" role="region" aria-labelledby="inference-report-title" hidden>
+      <strong class="inference-report-title" id="inference-report-title"><span>pt_shell&gt;</span> report_timing</strong>
+      <dl>
+        <div><dt>Startpoint:</dt><dd>mac_reg</dd></div>
+        <div><dt>Endpoint:</dt><dd>out_reg</dd></div>
+        <div><dt>Path Type:</dt><dd>max</dd></div>
+        <div class="inference-report-arrival"><dt>data arrival time</dt><dd>1.010</dd></div>
+        <div><dt>data required time</dt><dd>1.000</dd></div>
+      </dl>
+      <p class="inference-report-status"><span>slack (VIOLATED)</span><strong>−0.010 ns</strong></p>
+    </div>
+    <div class="inference-taskbar" role="group" aria-label="Laptop taskbar">
+      <svg class="inference-taskbar-icon" viewBox="0 0 12 12" color="#b9d7f4" aria-hidden="true">
+        <path d="M1 1h4.5v4.5H1zM6.5 1H11v4.5H6.5zM1 6.5h4.5V11H1zM6.5 6.5H11V11H6.5z"/>
       </svg>
-    </a>
+      <svg class="inference-taskbar-icon" viewBox="0 0 12 12" color="#ffc285" aria-hidden="true">
+        <path d="M1 3h4l1.4 1.4H11V10H1Z"/>
+      </svg>
+      <svg class="inference-taskbar-icon" viewBox="0 0 12 12" color="#80baff" aria-hidden="true">
+        <path fill-rule="evenodd" d="M8.6 1 11 2.1v7.8L8.6 11 4.3 7.2 2 9.1l-1-1.2L3.2 6 1 4.1 2 2.9l2.3 1.9L8.6 1Zm0 3.1L6 6l2.6 1.9Z"/>
+      </svg>
+      <svg class="inference-taskbar-icon inference-taskbar-openai" viewBox="201 44 407 423" aria-hidden="true">
+        <image href="assets/img/openai-logo.svg" width="809" height="763"/>
+      </svg>
+      <button type="button" data-laptop-view="terminal" aria-label="Terminal" aria-pressed="true">
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m1 2 4 4-4 4m6 0h4"/></svg>
+      </button>
+      <button type="button" data-laptop-view="timing" aria-label="Timing report" aria-controls="inference-timing-report" aria-pressed="false">
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m1 2 4 4-4 4m6 0h4"/></svg>
+      </button>
+      <div class="inference-tray" aria-hidden="true">
+        <svg viewBox="0 0 12 12"><path d="M1 4q5-4 10 0M3 6q3-2.6 6 0M5 8q1-1 2 0M6 10h.1"/></svg>
+        <svg viewBox="0 0 12 12"><path d="M1 3.5h9v5H1zM11 5v2M3 5v2h4V5Z"/></svg>
+        <time class="inference-clock"></time>
+      </div>
+    </div>
   </div>
 </section>
+<div class="hero-btns">
+  <a class="btn btn-primary" href="join.html">Join Us</a>
+</div>
+</div>
 
-
-
-
-
-
-<section class="first-meeting reveal" aria-label="Our first meeting">
-  <figure class="meeting-photo">
-    <img src="assets/img/first-meeting.png" width="800" height="600" alt="Students gathered in a lecture hall for SiliconBadgers’ first meeting" loading="lazy" decoding="async">
-    <figcaption>Over 120 people showed up to our first meeting!</figcaption>
-  </figure>
-</section>
+<a class="sponsors-mini" href="sponsors.html" aria-label="View our sponsors: OpenAI, Amazon Annapurna Labs, Tesla, and Synopsys">
+  <span class="sponsors-mini-label">Sponsored by</span>
+  <span class="sponsors-mini-logos">
+    <span class="sponsors-mini-mark"><img src="assets/img/openai-logo.svg" width="809" height="763" alt="OpenAI"></span>
+    <span class="sponsors-mini-mark sponsors-mini-amazon"><img src="assets/img/amazon-annapurna-labs.webp" width="512" height="492" alt="Amazon Annapurna Labs"></span>
+    <span class="sponsors-mini-mark sponsors-mini-tesla"><img src="assets/img/tesla-mark.webp" width="189" height="245" alt="Tesla"></span>
+    <span class="sponsors-mini-mark sponsors-mini-synopsys"><img src="assets/img/synopsys-logo.svg" width="276.32" height="60.13" alt="Synopsys"></span>
+  </span>
+  <svg class="sponsors-mini-circuit" viewBox="0 0 480 24" aria-hidden="true">
+    <path class="sponsors-trace-base" d="M0 4H40L54 18H426L440 4H480M60 0V18M180 0V18M300 0V18M420 0V18"/>
+    <path class="sponsors-trace-live" pathLength="100" d="M0 4H40L54 18H426L440 4H480"/>
+  </svg>
+</a>
 </main>
 <footer>
   <a class="brand" href="index.html">
-    <img src="assets/img/logo.png" width="54" height="54" alt="SiliconBadgers logo">
+    <img src="assets/img/logo.webp" width="54" height="54" alt="SiliconBadgers logo">
     SiliconBadgers
   </a>
   <div class="flinks">
@@ -197,7 +299,6 @@
     <a href="https://discord.gg/YP7TMagWwN" target="_blank" rel="noopener">Discord</a>
     <a href="https://github.com/SiliconBadgers" target="_blank" rel="noopener">GitHub</a>
   </div>
-  <button class="effects-toggle" type="button" aria-pressed="false" hidden>Pause effects</button>
   <p class="fine">© 2026 SiliconBadgers · UW-Madison Chip Design Club</p>
 </footer>
 </body>

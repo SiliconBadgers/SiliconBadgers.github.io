@@ -7,20 +7,19 @@
    toggle in <head>. That has to run before first paint, so it stays inline.
    ========================================================================== */
 
-/* Add depth and moving signal packets to the original circuit design. */
 // Preserve links shared before the homepage was split into separate pages.
 (function(){
-  if(location.pathname.endsWith('/project.html') && location.hash === '#technology-stack'){
-    location.replace('about.html#technology-stack');
-    return;
-  }
-  if(location.pathname.endsWith('/project.html') && location.hash === '#skills'){
-    location.replace('skills.html#skills');
+  if(location.pathname.endsWith('/about.html')){
+    const followGraphicLink = () => {
+      if(location.hash === '#technology-stack') location.replace('index.html#technology-stack');
+    };
+    window.addEventListener('hashchange',followGraphicLink);
+    followGraphicLink();
     return;
   }
   if(!/(?:^|\/)index\.html$/.test(location.pathname) && !location.pathname.endsWith('/')) return;
   const pages = {
-    about:'about.html',skills:'skills.html','technology-stack':'about.html',
+    about:'about.html',
     sponsors:'sponsors.html',leadership:'leadership.html',signup:'join.html'
   };
   function followLegacyLink(){
@@ -31,6 +30,296 @@
   followLegacyLink();
 })();
 
+// Spread light along the circuit traces closest to a moving mouse.
+(() => {
+  const background = document.querySelector('.circuit-bg');
+  const main = document.getElementById('main-content');
+  if (!background || !main) return;
+  const preference = matchMedia('(min-width: 751px) and (prefers-reduced-motion: no-preference)');
+  const maskUrl = new URL('../css/circuit-mask.css?v=3', document.currentScript.src);
+  let maskLink;
+  let light;
+  let painter;
+  let cursor;
+  let position;
+  let lastPaintTime;
+  let frame;
+
+  function prepare() {
+    if (preference.matches) {
+      window.addEventListener('pointermove', move, {passive: true});
+    } else {
+      window.removeEventListener('pointermove', move);
+      reset();
+    }
+  }
+
+  function reset() {
+    cancelAnimationFrame(frame);
+    frame = undefined;
+    cursor = undefined;
+    position = undefined;
+    lastPaintTime = undefined;
+    if (light) {
+      painter.clear();
+      light.classList.remove('is-active');
+      light.hidden = true;
+    }
+  }
+
+  function move(event) {
+    if (event.pointerType !== 'mouse') return;
+    const {clientX: x, clientY: y} = event;
+    if (cursor?.x === x && cursor?.y === y) return;
+    cursor = {x, y, time: performance.now()};
+
+    if (painter) {
+      schedulePaint();
+    } else if (!maskLink) {
+      maskLink = document.createElement('link');
+      maskLink.rel = 'stylesheet';
+      maskLink.href = maskUrl;
+      maskLink.addEventListener('load', loadMask, {once: true});
+      document.head.append(maskLink);
+    }
+  }
+
+  async function loadMask() {
+    const styles = getComputedStyle(background);
+    const mask = new Image();
+    mask.src = styles.getPropertyValue('--circuit-trace-mask').trim().slice(1, -1);
+    try {
+      await mask.decode();
+    } catch {
+      return;
+    }
+    const red = styles.getPropertyValue('--uw-red-rgb').trim().split(/\s+/).map(Number);
+    light = document.createElement('canvas');
+    light.className = 'circuit-trace-glow';
+    light.setAttribute('aria-hidden', 'true');
+    light.hidden = true;
+    painter = makeTracePainter(light, mask, red);
+    main.prepend(light);
+    if (cursor && performance.now() - cursor.time < 170) schedulePaint();
+  }
+
+  function schedulePaint() {
+    if (frame === undefined) frame = requestAnimationFrame(paintFrame);
+  }
+
+  function paintFrame(now) {
+    frame = undefined;
+    const elapsed = lastPaintTime === undefined ? 16 : Math.max(0, now - lastPaintTime);
+    if (!position || elapsed > 110) {
+      position = {x: cursor.x, y: cursor.y};
+    } else {
+      const approach = 1 - Math.exp(-Math.min(elapsed, 24) / 13);
+      position.x += (cursor.x - position.x) * approach;
+      position.y += (cursor.y - position.y) * approach;
+    }
+    if (elapsed > 450) painter.clear();
+    lastPaintTime = now;
+    painter.draw(position.x, position.y, Math.min(elapsed, 65));
+    if (light.hidden) light.hidden = false;
+    const isMoving = now - cursor.time < 110;
+    light.classList.toggle('is-active', isMoving);
+    if (isMoving) schedulePaint();
+  }
+
+  function makeTracePainter(canvas, mask, [red, green, blue]) {
+    const tile = document.createElement('canvas');
+    const {naturalWidth: tileWidth, naturalHeight: tileHeight} = mask;
+    tile.width = tileWidth;
+    tile.height = tileHeight;
+    const tileContext = tile.getContext('2d');
+    tileContext.drawImage(mask, 0, 0);
+    const rgba = tileContext.getImageData(0, 0, tileWidth, tileHeight).data;
+    const alpha = new Uint8Array(tileWidth * tileHeight);
+    for (let i = 0; i < alpha.length; i++) alpha[i] = rgba[4 * i + 3];
+    const traceCoverage = bridgeTraceGaps(alpha, tileWidth, tileHeight);
+
+    const seedRadius = 24;
+    const reach = 124;
+    // Leave enough room for every path seeded near the pointer, including diagonal paths.
+    const padding = reach + seedRadius + 1;
+    const size = 2 * padding + 1;
+    const context = canvas.getContext('2d');
+    const distances = new Float32Array(size * size);
+    const columns = new Uint16Array(size);
+    const rows = new Uint32Array(size);
+    const byDistance = Array.from({length: reach}, () => []);
+    const neighbors = [-size - 1, -size, -size + 1, -1, 1, size - 1, size, size + 1];
+    const targetLight = new Map();
+    const visibleLight = new Map();
+    let pixels;
+    let viewportWidth;
+    let viewportHeight;
+    let canvasLeft;
+    let canvasTop;
+
+    function coverage(index) {
+      const sample = rows[Math.floor(index / size)] + columns[index % size];
+      return traceCoverage[sample];
+    }
+
+    function clear() {
+      visibleLight.clear();
+      context.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function draw(x, y, elapsed) {
+      const width = document.documentElement.clientWidth;
+      const height = document.documentElement.clientHeight;
+      if (!width || !height) return;
+      if (viewportWidth !== width || viewportHeight !== height) {
+        viewportWidth = width;
+        viewportHeight = height;
+        visibleLight.clear();
+      }
+
+      const left = Math.floor(x) - padding;
+      const top = Math.floor(y) - padding;
+      const tileX = (left % tileWidth + tileWidth) % tileWidth;
+      const tileY = (top % tileHeight + tileHeight) % tileHeight;
+      for (let i = 0; i < size; i++) {
+        columns[i] = (tileX + i) % tileWidth;
+        rows[i] = ((tileY + i) % tileHeight) * tileWidth;
+      }
+      distances.fill(reach);
+      targetLight.clear();
+
+      // Compute distance from the precise pointer position to each trace pixel's center.
+      const seedX = x - left - .5;
+      const seedY = y - top - .5;
+      for (let dy = -seedRadius; dy <= seedRadius; dy++) {
+        for (let dx = -seedRadius; dx <= seedRadius; dx++) {
+          const distance = Math.fround(Math.hypot(padding + dx - seedX, padding + dy - seedY) * reach / seedRadius);
+          const index = (padding + dy) * size + padding + dx;
+          if (distance >= reach || coverage(index) === 0) continue;
+          distances[index] = distance;
+          byDistance[Math.floor(distance)].push(index);
+        }
+      }
+
+      for (let bucket = 0; bucket < reach; bucket++) {
+        const queue = byDistance[bucket];
+        for (const index of queue) {
+          const distance = distances[index];
+          if (Math.floor(distance) !== bucket) continue;
+          const screenX = left + index % size;
+          const screenY = top + Math.floor(index / size);
+          if (screenX >= 0 && screenX < width && screenY >= 0 && screenY < height) {
+            const tail = Math.min(1, (reach - distance) / 34);
+            const strength = 1.2 * (1 - distance / reach) ** 1.4 * tail * tail * (3 - 2 * tail);
+            const pixel = screenY * width + screenX;
+            const target = Math.min(255, coverage(index) * strength);
+            if (target >= .5) {
+              targetLight.set(pixel, target);
+              if (!visibleLight.has(pixel)) visibleLight.set(pixel, 0);
+            }
+          }
+
+          const next = Math.fround(distance + 1);
+          if (next >= reach) continue;
+          const nextQueue = byDistance[Math.floor(next)];
+          for (const offset of neighbors) {
+            const neighbor = index + offset;
+            if (distances[neighbor] <= next || coverage(neighbor) === 0) continue;
+            distances[neighbor] = next;
+            nextQueue.push(neighbor);
+          }
+        }
+        queue.length = 0;
+      }
+
+      // Blend at fixed screen coordinates so traces can fade in and out independently.
+      const rise = 1 - Math.exp(-elapsed / 28);
+      const release = 1 - Math.exp(-elapsed / 52);
+      let leftLit = width;
+      let rightLit = -1;
+      let topLit = height;
+      let bottomLit = -1;
+      for (const [index, previous] of visibleLight) {
+        const target = targetLight.get(index) ?? 0;
+        const power = previous + (target - previous) * (target > previous ? rise : release);
+        const opacity = Math.round(power);
+        if (opacity || target >= .5) visibleLight.set(index, power);
+        else visibleLight.delete(index);
+
+        if (!opacity) continue;
+        const column = index % width;
+        const row = Math.floor(index / width);
+        leftLit = Math.min(leftLit, column);
+        rightLit = Math.max(rightLit, column);
+        topLit = Math.min(topLit, row);
+        bottomLit = Math.max(bottomLit, row);
+      }
+
+      if (leftLit > rightLit) {
+        context.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
+
+      // Reuse a small bitmap as the lit area moves. The shadow only filters this area.
+      const grid = 64;
+      const imageLeft = Math.floor(leftLit / grid) * grid;
+      const imageTop = Math.floor(topLit / grid) * grid;
+      const imageWidth = Math.ceil((rightLit + 1) / grid) * grid - imageLeft;
+      const imageHeight = Math.ceil((bottomLit + 1) / grid) * grid - imageTop;
+      if (canvasLeft !== imageLeft || canvasTop !== imageTop) {
+        canvasLeft = imageLeft;
+        canvasTop = imageTop;
+        canvas.style.transform = `translate(${imageLeft}px,${imageTop}px)`;
+      }
+      if (!pixels || pixels.width !== imageWidth || pixels.height !== imageHeight) {
+        canvas.width = imageWidth;
+        canvas.height = imageHeight;
+        pixels = context.createImageData(imageWidth, imageHeight);
+      } else {
+        pixels.data.fill(0);
+      }
+      for (const [index, power] of visibleLight) {
+        const opacity = Math.round(power);
+        if (!opacity) continue;
+        const x = index % width - imageLeft;
+        const y = Math.floor(index / width) - imageTop;
+        const pixel = 4 * (y * imageWidth + x);
+        pixels.data[pixel] = red;
+        pixels.data[pixel + 1] = green;
+        pixels.data[pixel + 2] = blue;
+        pixels.data[pixel + 3] = opacity;
+      }
+      context.putImageData(pixels, 0, 0);
+    }
+
+    return {draw, clear};
+  }
+
+  function bridgeTraceGaps(alpha, width, height) {
+    const coverage = alpha.slice();
+    const directions = [1, width, width + 1, width - 1];
+    for (let y = 2; y < height - 2; y++) {
+      for (let x = 2; x < width - 2; x++) {
+        const pixel = y * width + x;
+        if (alpha[pixel]) continue;
+        for (const step of directions) {
+          const edge = Math.min(alpha[pixel - step], alpha[pixel + step]);
+          if (edge < 85 || alpha[pixel - 2 * step] < 51 || alpha[pixel + 2 * step] < 51) continue;
+          coverage[pixel] = Math.round(edge / 2);
+          break;
+        }
+      }
+    }
+    return coverage;
+  }
+
+  preference.addEventListener('change', prepare);
+  document.documentElement.addEventListener('pointerleave', reset);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) reset();
+  });
+  prepare();
+})();
 
 
 /* --------------------------------------------------------------------------
@@ -106,140 +395,6 @@ window.addEventListener('resize', checkRevealManually, {passive:true});
 checkRevealManually();
 setTimeout(checkRevealManually, 500);
 // The manual visibility check above is the fallback; offscreen sections reveal on arrival.
-
-
-/* --------------------------------------------------------------------------
-   Cursor-reactive circuit glow
-   -------------------------------------------------------------------------- */
-(function(){
-  const root = document.documentElement;
-  const logoWrap = document.querySelector('.logo-wrap');
-  const headerEl = document.querySelector('header');
-  const circuitGlowEl = document.querySelector('.circuit-glow');
-  const portraits = Array.from(document.querySelectorAll('.leadership-page .avatar'));
-  const meetingPhoto = document.querySelector('.meeting-photo img');
-  function updateImageCutouts(){
-    if(!circuitGlowEl || (!portraits.length && !meetingPhoto)) return;
-    const cutouts = portraits.map(portrait => {
-      const rect = portrait.getBoundingClientRect();
-      if(!rect.width || !rect.height) return null;
-      return `radial-gradient(ellipse ${rect.width / 2}px ${rect.height / 2}px at ${rect.left + rect.width / 2}px ${rect.top + rect.height / 2}px, transparent 100%, black 100%)`;
-    }).filter(Boolean);
-    circuitGlowEl.style.setProperty('--portrait-cutouts', cutouts.join(', ') || 'linear-gradient(black,black)');
-
-    // Cut the rounded photo out of the viewport-wide glow, including when
-    // the cursor is near its edges. Keep the surrounding background lit.
-    if(meetingPhoto){
-      const {left, top, right, bottom, width, height} = meetingPhoto.getBoundingClientRect();
-      const radius = Math.min(parseFloat(getComputedStyle(meetingPhoto).borderTopLeftRadius) || 0, width / 2, height / 2);
-      const outline = `M0 0H${innerWidth}V${innerHeight}H0Z
-        M${left + radius} ${top}H${right - radius}
-        A${radius} ${radius} 0 0 1 ${right} ${top + radius}
-        V${bottom - radius}A${radius} ${radius} 0 0 1 ${right - radius} ${bottom}
-        H${left + radius}A${radius} ${radius} 0 0 1 ${left} ${bottom - radius}
-        V${top + radius}A${radius} ${radius} 0 0 1 ${left + radius} ${top}Z`;
-      circuitGlowEl.style.clipPath = `path(evenodd, "${outline.replace(/\s+/g, ' ')}")`;
-    }
-  }
-  if(portraits.length || meetingPhoto){
-    window.addEventListener('scroll', updateImageCutouts, {passive:true});
-    window.addEventListener('resize', updateImageCutouts, {passive:true});
-    document.addEventListener('transitionend', updateImageCutouts);
-    updateImageCutouts();
-  }
-  const glowEls = Array.from(document.querySelectorAll(
-    '.why-card'
-  ));
-  let raf = null;
-
-  function distToRect(x, y, rect){
-    const cx = Math.max(rect.left, Math.min(x, rect.right));
-    const cy = Math.max(rect.top, Math.min(y, rect.bottom));
-    return Math.hypot(x - cx, y - cy);
-  }
-
-  function updateLogoFade(x, y){
-    if(!logoWrap) return;
-    const rect = logoWrap.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    const dist = Math.hypot(x - cx, y - cy);
-    const radius = rect.width * 1.1;
-    const reveal = Math.max(0, Math.min(1, 1 - dist / radius));
-    const fade = 0.97 - reveal * 0.87;
-    logoWrap.style.setProperty('--logo-fade', fade.toFixed(3));
-  }
-
-  function updateHeaderFade(x, y){
-    if(!headerEl) return;
-    const rect = headerEl.getBoundingClientRect();
-    const dist = distToRect(x, y, rect);
-    const radius = 320;
-    const reveal = Math.max(0, Math.min(1, 1 - dist / radius));
-    const fade = 0.92 - reveal * 0.8;
-    headerEl.style.setProperty('--header-fade', fade.toFixed(3));
-  }
-
-  function updateGlowSurfaces(x, y){
-    glowEls.forEach((el)=>{
-      const rect = el.getBoundingClientRect();
-      if(rect.bottom < -200 || rect.top > window.innerHeight + 200) return;
-      const dist = distToRect(x, y, rect);
-      const radius = Math.max(rect.width, rect.height) * 0.7 + 60;
-      const reveal = Math.max(0, Math.min(1, 1 - dist / radius));
-      const fade = 0.94 - reveal * 0.82;
-      el.style.setProperty('--glow-fade', fade.toFixed(3));
-    });
-  }
-
-  function setPos(x, y){
-    if(root.classList.contains("effects-paused")) return;
-    if(circuitGlowEl) circuitGlowEl.style.opacity = '';
-    root.style.setProperty('--mx', x + 'px');
-    root.style.setProperty('--my', y + 'px');
-    updateImageCutouts();
-    updateLogoFade(x, y);
-    updateHeaderFade(x, y);
-    updateGlowSurfaces(x, y);
-  }
-  window.addEventListener('mousemove', (e)=>{
-    if(raf) return;
-    raf = requestAnimationFrame(()=>{
-      setPos(e.clientX, e.clientY);
-      raf = null;
-    });
-  }, {passive:true});
-
-  function handleTouch(e){
-    if(e.touches && e.touches[0]){
-      if(raf) return;
-      raf = requestAnimationFrame(()=>{
-        setPos(e.touches[0].clientX, e.touches[0].clientY);
-        raf = null;
-      });
-    }
-  }
-  // touchstart so a single tap lights things up immediately, not just dragging
-  window.addEventListener('touchstart', handleTouch, {passive:true});
-  window.addEventListener('touchmove', handleTouch, {passive:true});
-
-  // touch has no persistent "hover" like a mouse, so ease everything back
-  // to its resting dark state a moment after the finger lifts
-  function releaseGlow(){
-    if(logoWrap) logoWrap.style.removeProperty('--logo-fade');
-    if(headerEl) headerEl.style.removeProperty('--header-fade');
-    glowEls.forEach(el=>el.style.removeProperty('--glow-fade'));
-    // the cursor-follow spotlight on the background has no "mouse left
-    // the window" equivalent on touch, so fade it out by hand once the
-    // finger lifts, instead of leaving a lit spot stuck in place forever
-    if(circuitGlowEl) circuitGlowEl.style.opacity = '0';
-  }
-  window.addEventListener('touchend', releaseGlow, {passive:true});
-  window.addEventListener('touchcancel', releaseGlow, {passive:true});
-  window.addEventListener('touchstart', ()=>{
-    if(circuitGlowEl) circuitGlowEl.style.opacity = '';
-  }, {passive:true});
-})();
 
 
 /* --------------------------------------------------------------------------

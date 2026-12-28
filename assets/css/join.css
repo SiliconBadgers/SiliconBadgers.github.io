@@ -1,7 +1,6 @@
 .join-page{max-width:1240px;padding-top:52px;}
 .join-layout{display:grid;grid-template-columns:1fr;gap:36px;max-width:1000px;margin:38px auto 0;align-items:start;}
 .join-intro{text-align:center;}
-.join-eyebrow{font:.8125rem/1.6 var(--mono);letter-spacing:.06em;color:var(--muted);margin-bottom:28px;}
 .join-intro h1{font-size:var(--page-heading-size);font-weight:var(--page-heading-weight);letter-spacing:var(--page-heading-spacing);line-height:1.05;color:var(--white);}
 .join-intro h1 span{color:var(--uw-red);}
 .join-deck{max-width:60ch;font-size:1.05rem;line-height:1.8;margin:24px auto 0;color:var(--muted);}

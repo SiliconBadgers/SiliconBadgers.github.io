@@ -1,7 +1,6 @@
 /* A spacious message form, with typography shared by the team and sponsor pages. */
 .contact-page{max-width:1240px;padding-top:52px;}
 .contact-layout{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(36px,7vw,100px);margin-top:38px;align-items:start;}
-.contact-eyebrow{font:.8125rem/1.6 var(--mono);color:var(--muted);letter-spacing:.06em;margin-bottom:28px;}
 .contact-intro h1{font-size:var(--page-heading-size);line-height:1.02;letter-spacing:var(--page-heading-spacing);color:var(--white);font-weight:var(--page-heading-weight);}
 .contact-intro h1 > span{color:var(--uw-red);}
 .contact-intro .contact-deck{font-size:clamp(1.5rem,2.7vw,2.1rem);line-height:1.45;letter-spacing:-.02em;font-weight:500;max-width:34ch;color:var(--white);margin-top:0;}
@@ -14,7 +13,6 @@
 .contact-page .contact-form{max-width:none;min-width:0;padding:32px 34px 18px;border:1px solid var(--border);border-top:3px solid var(--uw-red);background:var(--surface);box-shadow:0 18px 60px rgb(var(--bg-rgb) / 0.15);}
 .contact-form-heading{padding-bottom:27px;margin-bottom:27px;border-bottom:1px solid var(--border);}
 .contact-form-heading h2{font-size:clamp(1.45rem,2.7vw,2rem);letter-spacing:-.04em;line-height:1.2;color:var(--white);}
-.contact-form-heading h2 span{color:var(--uw-red);}
 .contact-form-heading p{font-size:.8125rem;line-height:1.6;color:var(--muted);margin-top:10px;}
 .contact-page .form-row{margin-bottom:25px;}
 .contact-page .form-row label{display:flex;align-items:center;gap:12px;font-size:.875rem;font-weight:550;margin-bottom:11px;}
